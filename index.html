@@ -3,40 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>카드 실적 트래커</title>
+  <title>카드 실적 트래커 (로컬 파일)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f4f6f9; color: #0f172a; }
-    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 40px; }
-    header { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 48px; }
+    header { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
     .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
     .month-nav { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-    .month-nav button { border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; padding: 4px 10px; }
+    .month-nav button { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #e2e8f0; }
-    .tabs button { padding: 12px 6px; border: 0; background: none; font-weight: 600; color: #64748b; border-bottom: 2px solid transparent; }
+    .tabs button { padding: 12px 6px; border: 0; background: none; font-weight: 600; color: #64748b; border-bottom: 2px solid transparent; cursor: pointer; }
     .tabs button.active { color: #2563eb; border-bottom-color: #2563eb; }
     .content { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #e2e8f0; }
     .bar-bg { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .bar-fill { height: 100%; background: #2563eb; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .muted { color: #64748b; font-size: 13px; }
     .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #fee2e2; color: #b91c1c; margin-left: 6px; }
+    .dirty { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 600; }
+    .clean { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 600; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
     input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
     .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
     .check-row input { width: auto; }
-    .btn { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; }
-    .btn-sm { border: 0; background: #fee2e2; color: #b91c1c; border-radius: 8px; padding: 6px 10px; font-size: 12px; }
-    .footer-tools { text-align: center; margin-top: 16px; }
-    .footer-tools button { border: 1px solid #e2e8f0; background: #fff; color: #64748b; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+    .btn { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-sm { border: 0; background: #e2e8f0; color: #0f172a; border-radius: 8px; padding: 6px 9px; font-size: 12px; cursor: pointer; }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
+    .file-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px; margin-top: 12px; }
+    .file-box button { padding: 11px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .file-box .primary-file { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .footer-tools { display: flex; justify-content: center; gap: 8px; margin-top: 10px; padding: 0 14px; }
+    .footer-tools button { border: 1px solid #e2e8f0; background: #fff; color: #64748b; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .msg { text-align: center; font-size: 12px; color: #2563eb; margin-top: 8px; min-height: 18px; padding: 0 14px; }
   </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="top">
-      <strong>카드 실적 트래커</strong>
+      <div class="row">
+        <strong>카드 실적 트래커</strong>
+        <span id="syncBadge" class="clean">파일 동기화됨</span>
+      </div>
       <div class="month-nav">
         <button id="prevMonth" type="button">&lt;</button>
         <span id="monthLabel"></span>
@@ -52,14 +63,21 @@
 
   <main id="view" class="content"></main>
 
-  <div class="footer-tools">
-    <button id="resetDemo" type="button">샘플 데이터 초기화</button>
+  <div class="file-box">
+    <button id="saveFileBtn" class="primary-file" type="button">파일로 저장 (.json)</button>
+    <button id="loadFileBtn" type="button">파일 불러오기</button>
+    <input id="fileInput" type="file" accept=".json,application/json" style="display:none;" />
   </div>
+
+  <div class="footer-tools">
+    <button id="resetDemoBtn" type="button">샘플 데이터 초기화</button>
+  </div>
+  <div id="msg" class="msg"></div>
 </div>
 
 <script>
-var STORAGE_KEY = "card_tracker_v2";
-var memoryState = null;
+const STORAGE_KEY = "card_tracker_local_file_v1";
+const FILE_NAME = "card-tracker-data.json";
 
 function currentMonthStr() {
   return new Date().toISOString().slice(0, 7);
@@ -69,11 +87,20 @@ function fmt(n) {
   return Number(n || 0).toLocaleString("ko-KR") + "원";
 }
 
+function esc(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function sampleState() {
-  var m = currentMonthStr();
+  const m = currentMonthStr();
   return {
     month: m,
     tab: "summary",
+    dirty: false,
     cards: [
       { id: 1, name: "신한 Mr.Life", target: 300000 },
       { id: 2, name: "현대 M", target: 500000 }
@@ -85,207 +112,301 @@ function sampleState() {
   };
 }
 
+function showMsg(text) {
+  const el = document.getElementById("msg");
+  el.textContent = text;
+  clearTimeout(showMsg._t);
+  showMsg._t = setTimeout(() => { el.textContent = ""; }, 3000);
+}
+
 function loadState() {
   try {
-    var raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      var parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.cards) && Array.isArray(parsed.expenses)) {
-        return parsed;
+        return {
+          month: parsed.month || currentMonthStr(),
+          tab: parsed.tab || "summary",
+          dirty: Boolean(parsed.dirty),
+          cards: parsed.cards,
+          expenses: parsed.expenses
+        };
       }
     }
   } catch (e) {}
   return sampleState();
 }
 
-function saveState(next) {
-  memoryState = next;
+let state = loadState();
+
+function persist(markDirty = true) {
+  if (markDirty) state.dirty = true;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch (e) {}
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showMsg("브라우저 저장 공간 접근이 제한되었습니다. 파일로 저장을 눌러 보관하세요.");
+  }
 }
 
-memoryState = loadState();
+function exportToFile() {
+  const payload = JSON.stringify({
+    version: 1,
+    savedAt: new Date().toISOString(),
+    cards: state.cards,
+    expenses: state.expenses
+  }, null, 2);
+
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = FILE_NAME;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  state.dirty = false;
+  persist(false);
+  renderBadge();
+  showMsg(FILE_NAME + "로 저장했습니다. (다운로드 폴더 확인)");
+}
+
+function importFromFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || ""));
+      if (!data || !Array.isArray(data.cards) || !Array.isArray(data.expenses)) {
+        alert("카드/내역 데이터가 들어있는 올바른 JSON 파일이 아닙니다.");
+        return;
+      }
+      state.cards = data.cards;
+      state.expenses = data.expenses;
+      state.dirty = false;
+      persist(false);
+      render();
+      showMsg("로컬 파일에서 데이터를 불러왔습니다.");
+    } catch (e) {
+      alert("파일을 읽는 중 오류가 발생했습니다.");
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function renderBadge() {
+  const badge = document.getElementById("syncBadge");
+  if (state.dirty) {
+    badge.className = "dirty";
+    badge.textContent = "파일 미저장";
+  } else {
+    badge.className = "clean";
+    badge.textContent = "파일 동기화됨";
+  }
+}
 
 function shiftMonth(delta) {
-  var parts = memoryState.month.split("-");
-  var d = new Date(Number(parts[0]), Number(parts[1]) - 1 + delta, 1);
-  var mm = String(d.getMonth() + 1).padStart(2, "0");
-  memoryState.month = d.getFullYear() + "-" + mm;
-  saveState(memoryState);
-  render();
-}
-
-function setTab(tab) {
-  memoryState.tab = tab;
-  saveState(memoryState);
-  render();
-}
-
-function addCard() {
-  var nameEl = document.getElementById("cardName");
-  var targetEl = document.getElementById("cardTarget");
-  var name = nameEl.value.trim();
-  var target = Number(targetEl.value || 0);
-  if (!name) return alert("카드 이름을 입력해 주세요.");
-  memoryState.cards.push({ id: Date.now(), name: name, target: target });
-  saveState(memoryState);
-  render();
-}
-
-function deleteCard(id) {
-  memoryState.cards = memoryState.cards.filter(function(c) { return c.id !== id; });
-  memoryState.expenses = memoryState.expenses.filter(function(e) { return e.cardId !== id; });
-  saveState(memoryState);
-  render();
-}
-
-function addExpense() {
-  var cardId = Number(document.getElementById("expCard").value);
-  var date = document.getElementById("expDate").value;
-  var amount = Number(document.getElementById("expAmount").value || 0);
-  var memo = document.getElementById("expMemo").value.trim();
-  var exclude = document.getElementById("expExcl").checked;
-  if (!date || amount <= 0) return alert("날짜와 금액을 확인해 주세요.");
-  memoryState.expenses.push({
-    id: Date.now(),
-    cardId: cardId,
-    date: date,
-    amount: amount,
-    memo: memo,
-    exclude: exclude
-  });
-  memoryState.month = date.slice(0, 7);
-  memoryState.tab = "summary";
-  saveState(memoryState);
-  render();
-}
-
-function toggleExclude(id) {
-  for (var i = 0; i < memoryState.expenses.length; i++) {
-    if (memoryState.expenses[i].id === id) {
-      memoryState.expenses[i].exclude = !memoryState.expenses[i].exclude;
-      break;
-    }
-  }
-  saveState(memoryState);
-  render();
-}
-
-function deleteExpense(id) {
-  memoryState.expenses = memoryState.expenses.filter(function(e) { return e.id !== id; });
-  saveState(memoryState);
+  const [y, m] = state.month.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  state.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  persist(false);
   render();
 }
 
 function render() {
-  document.getElementById("monthLabel").textContent = memoryState.month.replace("-", ".");
-  document.getElementById("tabSummary").className = memoryState.tab === "summary" ? "active" : "";
-  document.getElementById("tabExpense").className = memoryState.tab === "expense" ? "active" : "";
-  document.getElementById("tabCards").className = memoryState.tab === "cards" ? "active" : "";
+  renderBadge();
+  document.getElementById("monthLabel").textContent = state.month.replace("-", ".");
+  document.getElementById("tabSummary").classList.toggle("active", state.tab === "summary");
+  document.getElementById("tabExpense").classList.toggle("active", state.tab === "expense");
+  document.getElementById("tabCards").classList.toggle("active", state.tab === "cards");
 
-  var view = document.getElementById("view");
-  var monthExpenses = memoryState.expenses.filter(function(e) {
-    return String(e.date).indexOf(memoryState.month) === 0;
-  });
+  const view = document.getElementById("view");
+  const monthExpenses = state.expenses.filter((e) => String(e.date || "").startsWith(state.month));
 
-  if (memoryState.tab === "summary") {
-    var sumQual = 0, sumTotal = 0, sumExcl = 0;
-    var cardsHtml = "";
-    for (var i = 0; i < memoryState.cards.length; i++) {
-      var c = memoryState.cards[i];
-      var items = monthExpenses.filter(function(e) { return e.cardId === c.id; });
-      var total = 0, qual = 0;
-      for (var j = 0; j < items.length; j++) {
-        total += Number(items[j].amount || 0);
-        if (!items[j].exclude) qual += Number(items[j].amount || 0);
-      }
-      var excl = total - qual;
+  if (state.tab === "summary") {
+    let sumQual = 0, sumTotal = 0, sumExcl = 0;
+    const cardHtml = state.cards.map((c) => {
+      const items = monthExpenses.filter((e) => Number(e.cardId) === Number(c.id));
+      const total = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const qual = items.filter((x) => !x.exclude).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const excl = Math.max(0, total - qual);
       sumQual += qual; sumTotal += total; sumExcl += excl;
-      var rate = c.target > 0 ? (qual / c.target) * 100 : 0;
-      var pct = Math.min(100, Math.max(0, rate));
-      var diff = qual >= c.target ? "초과 " + fmt(qual - c.target) : "남음 " + fmt(c.target - qual);
-      cardsHtml += '<div class="card">'
-        + '<div class="row"><strong>' + c.name + '</strong><strong>' + rate.toFixed(1) + '%</strong></div>'
-        + '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%"></div></div>'
-        + '<div class="muted">실적 ' + fmt(qual) + ' / 목표 ' + fmt(c.target) + ' (' + diff + ')</div>'
-        + '<div class="muted">총 사용 ' + fmt(total) + ' · 제외 ' + fmt(excl) + '</div>'
-        + '</div>';
-    }
+      const rate = c.target > 0 ? (qual / c.target) * 100 : 0;
+      const pct = Math.min(100, Math.max(0, rate));
+      const diff = qual >= c.target ? "초과 " + fmt(qual - c.target) : "남음 " + fmt(c.target - qual);
+      return `
+        <div class="card">
+          <div class="row"><strong>${esc(c.name)}</strong><strong>${rate.toFixed(1)}%</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="muted">실적 ${fmt(qual)} / 목표 ${fmt(c.target)} (${diff})</div>
+          <div class="muted">총 사용 ${fmt(total)} · 제외 ${fmt(excl)}</div>
+        </div>
+      `;
+    }).join("");
 
-    var listHtml = "";
-    for (var k = 0; k < monthExpenses.length; k++) {
-      var ex = monthExpenses[k];
-      var cardObj = memoryState.cards.find(function(x) { return x.id === ex.cardId; });
-      var cardName = cardObj ? cardObj.name : "삭제된 카드";
-      listHtml += '<div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">'
-        + '<div><div><strong>' + ex.date + '</strong> · ' + cardName + (ex.exclude ? '<span class="badge">실적 제외</span>' : '') + '</div>'
-        + '<div class="muted">' + (ex.memo || "") + '</div></div>'
-        + '<div class="row"><strong>' + fmt(ex.amount) + '</strong>'
-        + '<button class="btn-sm" type="button" onclick="toggleExclude(' + ex.id + ')">' + (ex.exclude ? "인정" : "제외") + '</button>'
-        + '<button class="btn-sm" type="button" onclick="deleteExpense(' + ex.id + ')">삭제</button></div>'
-        + '</div>';
-    }
+    const listHtml = [...monthExpenses]
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || Number(b.id) - Number(a.id))
+      .map((ex) => {
+        const card = state.cards.find((c) => Number(c.id) === Number(ex.cardId));
+        return `
+          <div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">
+            <div>
+              <div><strong>${esc(ex.date)}</strong> · ${esc(card ? card.name : "삭제된 카드")}${ex.exclude ? '<span class="badge">제외</span>' : ""}</div>
+              <div class="muted">${esc(ex.memo || "")}</div>
+            </div>
+            <div class="actions">
+              <strong>${fmt(ex.amount)}</strong>
+              <button class="btn-sm" type="button" data-toggle="${ex.id}">${ex.exclude ? "인정" : "제외"}</button>
+              <button class="btn-sm btn-del" type="button" data-del-exp="${ex.id}">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
 
-    view.innerHTML = '<div class="card">'
-      + '<div class="row"><strong>실적 인정 합계</strong><strong>' + fmt(sumQual) + '</strong></div>'
-      + '<div class="muted" style="margin-top:6px;">총 사용 ' + fmt(sumTotal) + ' · 실적 제외 ' + fmt(sumExcl) + '</div>'
-      + '</div>'
-      + cardsHtml
-      + '<div class="card"><strong>날짜별 사용내역</strong>'
-      + (monthExpenses.length === 0 ? '<div class="muted" style="margin-top:8px;">이 달 내역이 없습니다.</div>' : listHtml)
-      + '</div>';
-  } else if (memoryState.tab === "expense") {
-    if (memoryState.cards.length === 0) {
+    view.innerHTML = `
+      <div class="card">
+        <div class="row"><strong>실적 인정 합계</strong><strong>${fmt(sumQual)}</strong></div>
+        <div class="muted" style="margin-top:6px;">총 사용 ${fmt(sumTotal)} · 실적 제외 ${fmt(sumExcl)}</div>
+      </div>
+      ${cardHtml || '<div class="card muted">등록된 카드가 없습니다. [카드 등록] 탭에서 카드를 추가해 주세요.</div>'}
+      <div class="card">
+        <strong>날짜별 사용내역</strong>
+        ${listHtml || '<div class="muted" style="margin-top:8px;">이 달 내역이 없습니다.</div>'}
+      </div>
+    `;
+
+    view.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.toggle);
+        state.expenses = state.expenses.map((x) => Number(x.id) === id ? { ...x, exclude: !x.exclude } : x);
+        persist(true);
+        render();
+      });
+    });
+
+    view.querySelectorAll("[data-del-exp]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.delExp);
+        state.expenses = state.expenses.filter((x) => Number(x.id) !== id);
+        persist(true);
+        render();
+        showMsg("내역을 삭제했습니다.");
+      });
+    });
+  } else if (state.tab === "expense") {
+    if (state.cards.length === 0) {
       view.innerHTML = '<div class="card">먼저 <strong>카드 등록</strong> 탭에서 카드를 추가해 주세요.</div>';
       return;
     }
-    var opts = "";
-    for (var o = 0; o < memoryState.cards.length; o++) {
-      var oc = memoryState.cards[o];
-      opts += '<option value="' + oc.id + '">' + oc.name + ' (목표 ' + fmt(oc.target) + ')</option>';
-    }
-    view.innerHTML = '<div class="card">'
-      + '<strong>사용내역 입력</strong>'
-      + '<label>카드</label><select id="expCard">' + opts + '</select>'
-      + '<label>날짜</label><input id="expDate" type="date" value="' + memoryState.month + '-01" />'
-      + '<label>금액 (원)</label><input id="expAmount" type="number" placeholder="예: 35000" />'
-      + '<label>메모</label><input id="expMemo" type="text" placeholder="예: 마트, 전기요금" />'
-      + '<div class="check-row"><input id="expExcl" type="checkbox" /><label for="expExcl" style="margin:0;">전월 실적 제외</label></div>'
-      + '<button class="btn" type="button" onclick="addExpense()">저장 및 합산</button>'
-      + '</div>';
+    view.innerHTML = `
+      <form class="card" id="expForm">
+        <strong>사용내역 입력</strong>
+        <label>카드</label>
+        <select id="expCard">
+          ${state.cards.map((c) => `<option value="${c.id}">${esc(c.name)} (목표 ${fmt(c.target)})</option>`).join("")}
+        </select>
+        <label>날짜</label>
+        <input id="expDate" type="date" value="${state.month}-01" required />
+        <label>금액 (원)</label>
+        <input id="expAmount" type="number" min="1" placeholder="예: 35000" required />
+        <label>메모</label>
+        <input id="expMemo" type="text" placeholder="예: 마트, 전기요금" />
+        <div class="check-row">
+          <input id="expExcl" type="checkbox" />
+          <label for="expExcl" style="margin:0;">전월 실적 제외</label>
+        </div>
+        <button class="btn" type="submit">저장 및 합산</button>
+      </form>
+    `;
+
+    document.getElementById("expForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = document.getElementById("expDate").value;
+      const amount = Number(document.getElementById("expAmount").value || 0);
+      if (!date || amount <= 0) return;
+      state.expenses.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        cardId: Number(document.getElementById("expCard").value),
+        date,
+        amount,
+        memo: document.getElementById("expMemo").value.trim(),
+        exclude: document.getElementById("expExcl").checked
+      });
+      state.month = date.slice(0, 7);
+      state.tab = "summary";
+      persist(true);
+      render();
+      showMsg("내역을 추가했습니다. [파일로 저장]을 눌러 백업하세요.");
+    });
   } else {
-    var registered = "";
-    for (var r = 0; r < memoryState.cards.length; r++) {
-      var rc = memoryState.cards[r];
-      registered += '<div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">'
-        + '<div><strong>' + rc.name + '</strong><div class="muted">목표 ' + fmt(rc.target) + '</div></div>'
-        + '<button class="btn-sm" type="button" onclick="deleteCard(' + rc.id + ')">삭제</button>'
-        + '</div>';
-    }
-    view.innerHTML = '<div class="card">'
-      + '<strong>새 카드 등록</strong>'
-      + '<label>카드 이름</label><input id="cardName" type="text" placeholder="예: 삼성 iD ON" />'
-      + '<label>월 실적 목표 금액 (원)</label><input id="cardTarget" type="number" placeholder="예: 300000" />'
-      + '<button class="btn" type="button" onclick="addCard()">카드 추가</button>'
-      + '</div>'
-      + '<div class="card"><strong>등록된 카드</strong>'
-      + (memoryState.cards.length === 0 ? '<div class="muted" style="margin-top:8px;">등록된 카드가 없습니다.</div>' : registered)
-      + '</div>';
+    const cardsList = state.cards.map((c) => `
+      <div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">
+        <div><strong>${esc(c.name)}</strong><div class="muted">목표 ${fmt(c.target)}</div></div>
+        <button class="btn-sm btn-del" type="button" data-del-card="${c.id}">삭제</button>
+      </div>
+    `).join("");
+
+    view.innerHTML = `
+      <form class="card" id="cardForm">
+        <strong>새 카드 등록</strong>
+        <label>카드 이름</label>
+        <input id="cardName" type="text" placeholder="예: 삼성 iD ON" required />
+        <label>월 실적 목표 금액 (원)</label>
+        <input id="cardTarget" type="number" min="0" placeholder="예: 300000" required />
+        <button class="btn" type="submit">카드 추가</button>
+      </form>
+      <div class="card">
+        <strong>등록된 카드</strong>
+        ${cardsList || '<div class="muted" style="margin-top:8px;">등록된 카드가 없습니다.</div>'}
+      </div>
+    `;
+
+    document.getElementById("cardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cardName").value.trim();
+      const target = Number(document.getElementById("cardTarget").value || 0);
+      if (!name) return;
+      state.cards.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, target });
+      persist(true);
+      render();
+      showMsg("카드를 추가했습니다.");
+    });
+
+    view.querySelectorAll("[data-del-card]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.dataset.delCard);
+        state.cards = state.cards.filter((c) => Number(c.id) !== id);
+        state.expenses = state.expenses.filter((e) => Number(e.cardId) !== id);
+        persist(true);
+        render();
+        showMsg("카드를 삭제했습니다.");
+      });
+    });
   }
 }
 
-document.getElementById("prevMonth").onclick = function() { shiftMonth(-1); };
-document.getElementById("nextMonth").onclick = function() { shiftMonth(1); };
-document.getElementById("tabSummary").onclick = function() { setTab("summary"); };
-document.getElementById("tabExpense").onclick = function() { setTab("expense"); };
-document.getElementById("tabCards").onclick = function() { setTab("cards"); };
-document.getElementById("resetDemo").onclick = function() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  memoryState = sampleState();
-  saveState(memoryState);
+document.getElementById("prevMonth").addEventListener("click", () => shiftMonth(-1));
+document.getElementById("nextMonth").addEventListener("click", () => shiftMonth(1));
+document.getElementById("tabSummary").addEventListener("click", () => { state.tab = "summary"; persist(false); render(); });
+document.getElementById("tabExpense").addEventListener("click", () => { state.tab = "expense"; persist(false); render(); });
+document.getElementById("tabCards").addEventListener("click", () => { state.tab = "cards"; persist(false); render(); });
+
+document.getElementById("saveFileBtn").addEventListener("click", exportToFile);
+document.getElementById("loadFileBtn").addEventListener("click", () => document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) importFromFile(f);
+  e.target.value = "";
+});
+
+document.getElementById("resetDemoBtn").addEventListener("click", () => {
+  state = sampleState();
+  state.dirty = true;
+  persist(true);
   render();
-};
+  showMsg("샘플 데이터로 초기화했습니다.");
+});
 
 render();
 </script>
