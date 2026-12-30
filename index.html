@@ -79,8 +79,16 @@
 const STORAGE_KEY = "card_tracker_local_file_v1";
 const FILE_NAME = "card-tracker-data.json";
 
+function todayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function currentMonthStr() {
-  return new Date().toISOString().slice(0, 7);
+  return todayStr().slice(0, 7);
 }
 
 function fmt(n) {
@@ -218,197 +226,4 @@ function render() {
   renderBadge();
   document.getElementById("monthLabel").textContent = state.month.replace("-", ".");
   document.getElementById("tabSummary").classList.toggle("active", state.tab === "summary");
-  document.getElementById("tabExpense").classList.toggle("active", state.tab === "expense");
-  document.getElementById("tabCards").classList.toggle("active", state.tab === "cards");
-
-  const view = document.getElementById("view");
-  const monthExpenses = state.expenses.filter((e) => String(e.date || "").startsWith(state.month));
-
-  if (state.tab === "summary") {
-    let sumQual = 0, sumTotal = 0, sumExcl = 0;
-    const cardHtml = state.cards.map((c) => {
-      const items = monthExpenses.filter((e) => Number(e.cardId) === Number(c.id));
-      const total = items.reduce((s, x) => s + Number(x.amount || 0), 0);
-      const qual = items.filter((x) => !x.exclude).reduce((s, x) => s + Number(x.amount || 0), 0);
-      const excl = Math.max(0, total - qual);
-      sumQual += qual; sumTotal += total; sumExcl += excl;
-      const rate = c.target > 0 ? (qual / c.target) * 100 : 0;
-      const pct = Math.min(100, Math.max(0, rate));
-      const diff = qual >= c.target ? "초과 " + fmt(qual - c.target) : "남음 " + fmt(c.target - qual);
-      return `
-        <div class="card">
-          <div class="row"><strong>${esc(c.name)}</strong><strong>${rate.toFixed(1)}%</strong></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-          <div class="muted">실적 ${fmt(qual)} / 목표 ${fmt(c.target)} (${diff})</div>
-          <div class="muted">총 사용 ${fmt(total)} · 제외 ${fmt(excl)}</div>
-        </div>
-      `;
-    }).join("");
-
-    const listHtml = [...monthExpenses]
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || Number(b.id) - Number(a.id))
-      .map((ex) => {
-        const card = state.cards.find((c) => Number(c.id) === Number(ex.cardId));
-        return `
-          <div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">
-            <div>
-              <div><strong>${esc(ex.date)}</strong> · ${esc(card ? card.name : "삭제된 카드")}${ex.exclude ? '<span class="badge">제외</span>' : ""}</div>
-              <div class="muted">${esc(ex.memo || "")}</div>
-            </div>
-            <div class="actions">
-              <strong>${fmt(ex.amount)}</strong>
-              <button class="btn-sm" type="button" data-toggle="${ex.id}">${ex.exclude ? "인정" : "제외"}</button>
-              <button class="btn-sm btn-del" type="button" data-del-exp="${ex.id}">삭제</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-    view.innerHTML = `
-      <div class="card">
-        <div class="row"><strong>실적 인정 합계</strong><strong>${fmt(sumQual)}</strong></div>
-        <div class="muted" style="margin-top:6px;">총 사용 ${fmt(sumTotal)} · 실적 제외 ${fmt(sumExcl)}</div>
-      </div>
-      ${cardHtml || '<div class="card muted">등록된 카드가 없습니다. [카드 등록] 탭에서 카드를 추가해 주세요.</div>'}
-      <div class="card">
-        <strong>날짜별 사용내역</strong>
-        ${listHtml || '<div class="muted" style="margin-top:8px;">이 달 내역이 없습니다.</div>'}
-      </div>
-    `;
-
-    view.querySelectorAll("[data-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = Number(btn.dataset.toggle);
-        state.expenses = state.expenses.map((x) => Number(x.id) === id ? { ...x, exclude: !x.exclude } : x);
-        persist(true);
-        render();
-      });
-    });
-
-    view.querySelectorAll("[data-del-exp]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = Number(btn.dataset.delExp);
-        state.expenses = state.expenses.filter((x) => Number(x.id) !== id);
-        persist(true);
-        render();
-        showMsg("내역을 삭제했습니다.");
-      });
-    });
-  } else if (state.tab === "expense") {
-    if (state.cards.length === 0) {
-      view.innerHTML = '<div class="card">먼저 <strong>카드 등록</strong> 탭에서 카드를 추가해 주세요.</div>';
-      return;
-    }
-    view.innerHTML = `
-      <form class="card" id="expForm">
-        <strong>사용내역 입력</strong>
-        <label>카드</label>
-        <select id="expCard">
-          ${state.cards.map((c) => `<option value="${c.id}">${esc(c.name)} (목표 ${fmt(c.target)})</option>`).join("")}
-        </select>
-        <label>날짜</label>
-        <input id="expDate" type="date" value="${state.month}-01" required />
-        <label>금액 (원)</label>
-        <input id="expAmount" type="number" min="1" placeholder="예: 35000" required />
-        <label>메모</label>
-        <input id="expMemo" type="text" placeholder="예: 마트, 전기요금" />
-        <div class="check-row">
-          <input id="expExcl" type="checkbox" />
-          <label for="expExcl" style="margin:0;">전월 실적 제외</label>
-        </div>
-        <button class="btn" type="submit">저장 및 합산</button>
-      </form>
-    `;
-
-    document.getElementById("expForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const date = document.getElementById("expDate").value;
-      const amount = Number(document.getElementById("expAmount").value || 0);
-      if (!date || amount <= 0) return;
-      state.expenses.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        cardId: Number(document.getElementById("expCard").value),
-        date,
-        amount,
-        memo: document.getElementById("expMemo").value.trim(),
-        exclude: document.getElementById("expExcl").checked
-      });
-      state.month = date.slice(0, 7);
-      state.tab = "summary";
-      persist(true);
-      render();
-      showMsg("내역을 추가했습니다. [파일로 저장]을 눌러 백업하세요.");
-    });
-  } else {
-    const cardsList = state.cards.map((c) => `
-      <div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">
-        <div><strong>${esc(c.name)}</strong><div class="muted">목표 ${fmt(c.target)}</div></div>
-        <button class="btn-sm btn-del" type="button" data-del-card="${c.id}">삭제</button>
-      </div>
-    `).join("");
-
-    view.innerHTML = `
-      <form class="card" id="cardForm">
-        <strong>새 카드 등록</strong>
-        <label>카드 이름</label>
-        <input id="cardName" type="text" placeholder="예: 삼성 iD ON" required />
-        <label>월 실적 목표 금액 (원)</label>
-        <input id="cardTarget" type="number" min="0" placeholder="예: 300000" required />
-        <button class="btn" type="submit">카드 추가</button>
-      </form>
-      <div class="card">
-        <strong>등록된 카드</strong>
-        ${cardsList || '<div class="muted" style="margin-top:8px;">등록된 카드가 없습니다.</div>'}
-      </div>
-    `;
-
-    document.getElementById("cardForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("cardName").value.trim();
-      const target = Number(document.getElementById("cardTarget").value || 0);
-      if (!name) return;
-      state.cards.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, target });
-      persist(true);
-      render();
-      showMsg("카드를 추가했습니다.");
-    });
-
-    view.querySelectorAll("[data-del-card]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = Number(btn.dataset.delCard);
-        state.cards = state.cards.filter((c) => Number(c.id) !== id);
-        state.expenses = state.expenses.filter((e) => Number(e.cardId) !== id);
-        persist(true);
-        render();
-        showMsg("카드를 삭제했습니다.");
-      });
-    });
-  }
-}
-
-document.getElementById("prevMonth").addEventListener("click", () => shiftMonth(-1));
-document.getElementById("nextMonth").addEventListener("click", () => shiftMonth(1));
-document.getElementById("tabSummary").addEventListener("click", () => { state.tab = "summary"; persist(false); render(); });
-document.getElementById("tabExpense").addEventListener("click", () => { state.tab = "expense"; persist(false); render(); });
-document.getElementById("tabCards").addEventListener("click", () => { state.tab = "cards"; persist(false); render(); });
-
-document.getElementById("saveFileBtn").addEventListener("click", exportToFile);
-document.getElementById("loadFileBtn").addEventListener("click", () => document.getElementById("fileInput").click());
-document.getElementById("fileInput").addEventListener("change", (e) => {
-  const f = e.target.files && e.target.files[0];
-  if (f) importFromFile(f);
-  e.target.value = "";
-});
-
-document.getElementById("resetDemoBtn").addEventListener("click", () => {
-  state = sampleState();
-  state.dirty = true;
-  persist(true);
-  render();
-  showMsg("샘플 데이터로 초기화했습니다.");
-});
-
-render();
-</script>
-</body>
-</html>
+  document.getElementById("tab
