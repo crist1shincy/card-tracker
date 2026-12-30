@@ -3,34 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>월간 카드 실적 트래커</title>
+  <title>카드 실적 트래커</title>
   <style>
-    :root { --bg: #f4f6f9; --card: #fff; --primary: #2563eb; --muted: #64748b; --line: #e2e8f0; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #0f172a; }
-    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 32px; }
-    header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+    body { margin: 0; background: #f4f6f9; color: #0f172a; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 40px; }
+    header { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; }
     .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
     .month-nav { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-    .month-nav button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
-    .tabs button { padding: 12px 6px; border: 0; background: none; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
-    .tabs button.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .month-nav button { border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; padding: 4px 10px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #e2e8f0; }
+    .tabs button { padding: 12px 6px; border: 0; background: none; font-weight: 600; color: #64748b; border-bottom: 2px solid transparent; }
+    .tabs button.active { color: #2563eb; border-bottom-color: #2563eb; }
     .content { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
+    .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #e2e8f0; }
     .bar-bg { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
-    .bar-fill { height: 100%; background: var(--primary); transition: width 0.2s; }
+    .bar-fill { height: 100%; background: #2563eb; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .muted { color: var(--muted); font-size: 13px; }
+    .muted { color: #64748b; font-size: 13px; }
     .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #fee2e2; color: #b91c1c; margin-left: 6px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
     .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
     .check-row input { width: auto; }
-    .btn { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-sm { border: 0; background: #fee2e2; color: #b91c1c; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
-    .footer-tools { text-align: center; margin-top: 18px; }
-    .footer-tools button { border: 1px solid var(--line); background: #fff; color: var(--muted); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+    .btn { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; }
+    .btn-sm { border: 0; background: #fee2e2; color: #b91c1c; border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+    .footer-tools { text-align: center; margin-top: 16px; }
+    .footer-tools button { border: 1px solid #e2e8f0; background: #fff; color: #64748b; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -39,231 +38,255 @@
     <div class="top">
       <strong>카드 실적 트래커</strong>
       <div class="month-nav">
-        <button id="prevMonth">&lt;</button>
+        <button id="prevMonth" type="button">&lt;</button>
         <span id="monthLabel"></span>
-        <button id="nextMonth">&gt;</button>
+        <button id="nextMonth" type="button">&gt;</button>
       </div>
     </div>
     <div class="tabs">
-      <button class="active" data-tab="summary">실적/내역</button>
-      <button data-tab="expense">사용 입력</button>
-      <button data-tab="cards">카드 등록</button>
+      <button type="button" id="tabSummary" class="active">실적/내역</button>
+      <button type="button" id="tabExpense">사용 입력</button>
+      <button type="button" id="tabCards">카드 등록</button>
     </div>
   </header>
 
   <main id="view" class="content"></main>
 
   <div class="footer-tools">
-    <button id="resetDemo">샘플 데이터 초기화</button>
+    <button id="resetDemo" type="button">샘플 데이터 초기화</button>
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = "card_tracker_v1";
-const fmt = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
-const todayStr = () => new Date().toISOString().slice(0, 10);
-const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+var STORAGE_KEY = "card_tracker_v2";
+var memoryState = null;
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
+function currentMonthStr() {
+  return new Date().toISOString().slice(0, 7);
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString("ko-KR") + "원";
+}
+
+function sampleState() {
+  var m = currentMonthStr();
   return {
-    month: currentMonthStr(),
+    month: m,
     tab: "summary",
     cards: [
       { id: 1, name: "신한 Mr.Life", target: 300000 },
       { id: 2, name: "현대 M", target: 500000 }
     ],
     expenses: [
-      { id: 1, cardId: 1, date: currentMonthStr() + "-05", amount: 120000, memo: "마트", exclude: false },
-      { id: 2, cardId: 1, date: currentMonthStr() + "-12", amount: 45000, memo: "전기요금", exclude: true }
+      { id: 1, cardId: 1, date: m + "-05", amount: 120000, memo: "마트", exclude: false },
+      { id: 2, cardId: 1, date: m + "-12", amount: 45000, memo: "전기요금", exclude: true }
     ]
   };
 }
 
-let state = loadState();
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cards) && Array.isArray(parsed.expenses)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return sampleState();
 }
 
+function saveState(next) {
+  memoryState = next;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch (e) {}
+}
+
+memoryState = loadState();
+
 function shiftMonth(delta) {
-  const [y, m] = state.month.split("-").map(Number);
-  const d = new Date(y, m - 1 + delta, 1);
-  state.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-  saveState();
+  var parts = memoryState.month.split("-");
+  var d = new Date(Number(parts[0]), Number(parts[1]) - 1 + delta, 1);
+  var mm = String(d.getMonth() + 1).padStart(2, "0");
+  memoryState.month = d.getFullYear() + "-" + mm;
+  saveState(memoryState);
+  render();
+}
+
+function setTab(tab) {
+  memoryState.tab = tab;
+  saveState(memoryState);
+  render();
+}
+
+function addCard() {
+  var nameEl = document.getElementById("cardName");
+  var targetEl = document.getElementById("cardTarget");
+  var name = nameEl.value.trim();
+  var target = Number(targetEl.value || 0);
+  if (!name) return alert("카드 이름을 입력해 주세요.");
+  memoryState.cards.push({ id: Date.now(), name: name, target: target });
+  saveState(memoryState);
+  render();
+}
+
+function deleteCard(id) {
+  memoryState.cards = memoryState.cards.filter(function(c) { return c.id !== id; });
+  memoryState.expenses = memoryState.expenses.filter(function(e) { return e.cardId !== id; });
+  saveState(memoryState);
+  render();
+}
+
+function addExpense() {
+  var cardId = Number(document.getElementById("expCard").value);
+  var date = document.getElementById("expDate").value;
+  var amount = Number(document.getElementById("expAmount").value || 0);
+  var memo = document.getElementById("expMemo").value.trim();
+  var exclude = document.getElementById("expExcl").checked;
+  if (!date || amount <= 0) return alert("날짜와 금액을 확인해 주세요.");
+  memoryState.expenses.push({
+    id: Date.now(),
+    cardId: cardId,
+    date: date,
+    amount: amount,
+    memo: memo,
+    exclude: exclude
+  });
+  memoryState.month = date.slice(0, 7);
+  memoryState.tab = "summary";
+  saveState(memoryState);
+  render();
+}
+
+function toggleExclude(id) {
+  for (var i = 0; i < memoryState.expenses.length; i++) {
+    if (memoryState.expenses[i].id === id) {
+      memoryState.expenses[i].exclude = !memoryState.expenses[i].exclude;
+      break;
+    }
+  }
+  saveState(memoryState);
+  render();
+}
+
+function deleteExpense(id) {
+  memoryState.expenses = memoryState.expenses.filter(function(e) { return e.id !== id; });
+  saveState(memoryState);
   render();
 }
 
 function render() {
-  document.getElementById("monthLabel").textContent = state.month.replace("-", ".");
-  document.querySelectorAll(".tabs button").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.tab === state.tab);
+  document.getElementById("monthLabel").textContent = memoryState.month.replace("-", ".");
+  document.getElementById("tabSummary").className = memoryState.tab === "summary" ? "active" : "";
+  document.getElementById("tabExpense").className = memoryState.tab === "expense" ? "active" : "";
+  document.getElementById("tabCards").className = memoryState.tab === "cards" ? "active" : "";
+
+  var view = document.getElementById("view");
+  var monthExpenses = memoryState.expenses.filter(function(e) {
+    return String(e.date).indexOf(memoryState.month) === 0;
   });
 
-  const view = document.getElementById("view");
-  const monthExpenses = state.expenses.filter(e => e.date.startsWith(state.month));
+  if (memoryState.tab === "summary") {
+    var sumQual = 0, sumTotal = 0, sumExcl = 0;
+    var cardsHtml = "";
+    for (var i = 0; i < memoryState.cards.length; i++) {
+      var c = memoryState.cards[i];
+      var items = monthExpenses.filter(function(e) { return e.cardId === c.id; });
+      var total = 0, qual = 0;
+      for (var j = 0; j < items.length; j++) {
+        total += Number(items[j].amount || 0);
+        if (!items[j].exclude) qual += Number(items[j].amount || 0);
+      }
+      var excl = total - qual;
+      sumQual += qual; sumTotal += total; sumExcl += excl;
+      var rate = c.target > 0 ? (qual / c.target) * 100 : 0;
+      var pct = Math.min(100, Math.max(0, rate));
+      var diff = qual >= c.target ? "초과 " + fmt(qual - c.target) : "남음 " + fmt(c.target - qual);
+      cardsHtml += '<div class="card">'
+        + '<div class="row"><strong>' + c.name + '</strong><strong>' + rate.toFixed(1) + '%</strong></div>'
+        + '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%"></div></div>'
+        + '<div class="muted">실적 ' + fmt(qual) + ' / 목표 ' + fmt(c.target) + ' (' + diff + ')</div>'
+        + '<div class="muted">총 사용 ' + fmt(total) + ' · 제외 ' + fmt(excl) + '</div>'
+        + '</div>';
+    }
 
-  if (state.tab === "summary") {
-    const cardRows = state.cards.map(c => {
-      const items = monthExpenses.filter(e => e.cardId === c.id);
-      const total = items.reduce((s, x) => s + x.amount, 0);
-      const qualifying = items.filter(x => !x.exclude).reduce((s, x) => s + x.amount, 0);
-      const excluded = total - qualifying;
-      const rate = c.target > 0 ? (qualifying / c.target) * 100 : 0;
-      const pct = Math.min(100, Math.max(0, rate));
-      const diffText = qualifying >= c.target
-        ? `초과 ${fmt(qualifying - c.target)}`
-        : `남음 ${fmt(c.target - qualifying)}`;
-      return { card: c, total, qualifying, excluded, rate, pct, diffText };
-    });
+    var listHtml = "";
+    for (var k = 0; k < monthExpenses.length; k++) {
+      var ex = monthExpenses[k];
+      var cardObj = memoryState.cards.find(function(x) { return x.id === ex.cardId; });
+      var cardName = cardObj ? cardObj.name : "삭제된 카드";
+      listHtml += '<div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">'
+        + '<div><div><strong>' + ex.date + '</strong> · ' + cardName + (ex.exclude ? '<span class="badge">실적 제외</span>' : '') + '</div>'
+        + '<div class="muted">' + (ex.memo || "") + '</div></div>'
+        + '<div class="row"><strong>' + fmt(ex.amount) + '</strong>'
+        + '<button class="btn-sm" type="button" onclick="toggleExclude(' + ex.id + ')">' + (ex.exclude ? "인정" : "제외") + '</button>'
+        + '<button class="btn-sm" type="button" onclick="deleteExpense(' + ex.id + ')">삭제</button></div>'
+        + '</div>';
+    }
 
-    const sumQual = cardRows.reduce((s, r) => s + r.qualifying, 0);
-    const sumTotal = cardRows.reduce((s, r) => s + r.total, 0);
-    const sumExcl = cardRows.reduce((s, r) => s + r.excluded, 0);
-
-    view.innerHTML = `
-      <div class="card">
-        <div class="row"><strong>실적 인정 합계</strong><strong>${fmt(sumQual)}</strong></div>
-        <div class="muted" style="margin-top:6px;">총 사용 ${fmt(sumTotal)} · 실적 제외 ${fmt(sumExcl)}</div>
-      </div>
-      ${cardRows.map(r => `
-        <div class="card">
-          <div class="row"><strong>${r.card.name}</strong><strong>${r.rate.toFixed(1)}%</strong></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${r.pct}%"></div></div>
-          <div class="muted">실적 ${fmt(r.qualifying)} / 목표 ${fmt(r.card.target)} (${r.diffText})</div>
-          <div class="muted">총 사용 ${fmt(r.total)} · 제외 ${fmt(r.excluded)}</div>
-        </div>
-      `).join("")}
-      <div class="card">
-        <strong>날짜별 사용내역</strong>
-        ${monthExpenses.length === 0 ? `<div class="muted" style="margin-top:8px;">이 달 내역이 없습니다.</div>` : ""}
-        ${[...monthExpenses].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id).map(e => {
-          const card = state.cards.find(c => c.id === e.cardId);
-          return `
-            <div class="row" style="padding:10px 0; border-top:1px solid var(--line);">
-              <div>
-                <div><strong>${e.date}</strong> · ${card ? card.name : "삭제된 카드"}${e.exclude ? `<span class="badge">실적 제외</span>` : ""}</div>
-                <div class="muted">${e.memo || ""}</div>
-              </div>
-              <div class="row">
-                <strong>${fmt(e.amount)}</strong>
-                <label class="muted" style="margin:0; display:flex; align-items:center; gap:4px; cursor:pointer;">
-                  <input type="checkbox" data-toggle="${e.id}" ${e.exclude ? "checked" : ""} /> 제외
-                </label>
-                <button class="btn-sm" data-delExp="${e.id}">삭제</button>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    `;
-
-    view.querySelectorAll("[data-toggle]").forEach(cb => {
-      cb.onchange = () => {
-        const item = state.expenses.find(x => x.id === Number(cb.dataset.toggle));
-        if (item) { item.exclude = cb.checked; saveState(); render(); }
-      };
-    });
-    view.querySelectorAll("[data-delExp]").forEach(btn => {
-      btn.onclick = () => {
-        state.expenses = state.expenses.filter(x => x.id !== Number(btn.dataset.delExp));
-        saveState(); render();
-      };
-    });
-  } else if (state.tab === "expense") {
-    if (state.cards.length === 0) {
-      view.innerHTML = `<div class="card">먼저 <strong>카드 등록</strong> 탭에서 카드를 추가해 주세요.</div>`;
+    view.innerHTML = '<div class="card">'
+      + '<div class="row"><strong>실적 인정 합계</strong><strong>' + fmt(sumQual) + '</strong></div>'
+      + '<div class="muted" style="margin-top:6px;">총 사용 ' + fmt(sumTotal) + ' · 실적 제외 ' + fmt(sumExcl) + '</div>'
+      + '</div>'
+      + cardsHtml
+      + '<div class="card"><strong>날짜별 사용내역</strong>'
+      + (monthExpenses.length === 0 ? '<div class="muted" style="margin-top:8px;">이 달 내역이 없습니다.</div>' : listHtml)
+      + '</div>';
+  } else if (memoryState.tab === "expense") {
+    if (memoryState.cards.length === 0) {
+      view.innerHTML = '<div class="card">먼저 <strong>카드 등록</strong> 탭에서 카드를 추가해 주세요.</div>';
       return;
     }
-    view.innerHTML = `
-      <form class="card" id="expForm">
-        <strong>사용내역 입력</strong>
-        <label>카드</label>
-        <select name="cardId">
-          ${state.cards.map(c => `<option value="${c.id}">${c.name} (목표 ${fmt(c.target)})</option>`).join("")}
-        </select>
-        <label>날짜</label>
-        <input type="date" name="date" value="${state.month}-01" required />
-        <label>금액 (원)</label>
-        <input type="number" name="amount" min="1" placeholder="예: 35000" required />
-        <label>메모 / 사용처</label>
-        <input type="text" name="memo" placeholder="예: 주유소, 아파트관리비" />
-        <div class="check-row">
-          <input type="checkbox" id="excl" name="exclude" />
-          <label for="excl" style="margin:0;">전월 실적에서 제외 (세금·공과금·상품권 등)</label>
-        </div>
-        <button class="btn" type="submit">저장 및 합산</button>
-      </form>
-    `;
-    document.getElementById("expForm").onsubmit = (ev) => {
-      ev.preventDefault();
-      const fd = new FormData(ev.target);
-      state.expenses.push({
-        id: Date.now(),
-        cardId: Number(fd.get("cardId")),
-        date: String(fd.get("date")),
-        amount: Number(fd.get("amount")),
-        memo: String(fd.get("memo") || "").trim(),
-        exclude: fd.get("exclude") === "on"
-      });
-      state.month = String(fd.get("date")).slice(0, 7);
-      state.tab = "summary";
-      saveState();
-      render();
-    };
+    var opts = "";
+    for (var o = 0; o < memoryState.cards.length; o++) {
+      var oc = memoryState.cards[o];
+      opts += '<option value="' + oc.id + '">' + oc.name + ' (목표 ' + fmt(oc.target) + ')</option>';
+    }
+    view.innerHTML = '<div class="card">'
+      + '<strong>사용내역 입력</strong>'
+      + '<label>카드</label><select id="expCard">' + opts + '</select>'
+      + '<label>날짜</label><input id="expDate" type="date" value="' + memoryState.month + '-01" />'
+      + '<label>금액 (원)</label><input id="expAmount" type="number" placeholder="예: 35000" />'
+      + '<label>메모</label><input id="expMemo" type="text" placeholder="예: 마트, 전기요금" />'
+      + '<div class="check-row"><input id="expExcl" type="checkbox" /><label for="expExcl" style="margin:0;">전월 실적 제외</label></div>'
+      + '<button class="btn" type="button" onclick="addExpense()">저장 및 합산</button>'
+      + '</div>';
   } else {
-    view.innerHTML = `
-      <form class="card" id="cardForm">
-        <strong>새 카드 등록</strong>
-        <label>카드 이름</label>
-        <input type="text" name="name" placeholder="예: 삼성 iD ON" required />
-        <label>월 실적 달성 금액 (원)</label>
-        <input type="number" name="target" min="0" placeholder="예: 300000" required />
-        <button class="btn" type="submit">카드 추가</button>
-      </form>
-      <div class="card">
-        <strong>등록된 카드</strong>
-        ${state.cards.map(c => `
-          <div class="row" style="padding:10px 0; border-top:1px solid var(--line);">
-            <div><strong>${c.name}</strong><div class="muted">목표 ${fmt(c.target)}</div></div>
-            <button class="btn-sm" data-del-card="${c.id}">삭제</button>
-          </div>
-        `).join("")}
-      </div>
-    `;
-    document.getElementById("cardForm").onsubmit = (ev) => {
-      ev.preventDefault();
-      const fd = new FormData(ev.target);
-      state.cards.push({
-        id: Date.now(),
-        name: String(fd.get("name")).trim(),
-        target: Number(fd.get("target"))
-      });
-      saveState();
-      render();
-    };
-    view.querySelectorAll("[data-del-card]").forEach(btn => {
-      btn.onclick = () => {
-        const id = Number(btn.dataset.delCard);
-        state.cards = state.cards.filter(c => c.id !== id);
-        saveState(); render();
-      };
-    });
+    var registered = "";
+    for (var r = 0; r < memoryState.cards.length; r++) {
+      var rc = memoryState.cards[r];
+      registered += '<div class="row" style="padding:10px 0; border-top:1px solid #e2e8f0;">'
+        + '<div><strong>' + rc.name + '</strong><div class="muted">목표 ' + fmt(rc.target) + '</div></div>'
+        + '<button class="btn-sm" type="button" onclick="deleteCard(' + rc.id + ')">삭제</button>'
+        + '</div>';
+    }
+    view.innerHTML = '<div class="card">'
+      + '<strong>새 카드 등록</strong>'
+      + '<label>카드 이름</label><input id="cardName" type="text" placeholder="예: 삼성 iD ON" />'
+      + '<label>월 실적 목표 금액 (원)</label><input id="cardTarget" type="number" placeholder="예: 300000" />'
+      + '<button class="btn" type="button" onclick="addCard()">카드 추가</button>'
+      + '</div>'
+      + '<div class="card"><strong>등록된 카드</strong>'
+      + (memoryState.cards.length === 0 ? '<div class="muted" style="margin-top:8px;">등록된 카드가 없습니다.</div>' : registered)
+      + '</div>';
   }
 }
 
-document.getElementById("prevMonth").onclick = () => shiftMonth(-1);
-document.getElementById("nextMonth").onclick = () => shiftMonth(1);
-document.querySelectorAll(".tabs button").forEach(btn => {
-  btn.onclick = () => { state.tab = btn.dataset.tab; saveState(); render(); };
-});
-document.getElementById("resetDemo").onclick = () => {
-  localStorage.removeItem(STORAGE_KEY);
-  state = loadState();
+document.getElementById("prevMonth").onclick = function() { shiftMonth(-1); };
+document.getElementById("nextMonth").onclick = function() { shiftMonth(1); };
+document.getElementById("tabSummary").onclick = function() { setTab("summary"); };
+document.getElementById("tabExpense").onclick = function() { setTab("expense"); };
+document.getElementById("tabCards").onclick = function() { setTab("cards"); };
+document.getElementById("resetDemo").onclick = function() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  memoryState = sampleState();
+  saveState(memoryState);
   render();
 };
+
 render();
 </script>
 </body>
