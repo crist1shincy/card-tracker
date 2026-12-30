@@ -152,7 +152,7 @@ function render() {
                 <label class="muted" style="margin:0; display:flex; align-items:center; gap:4px; cursor:pointer;">
                   <input type="checkbox" data-toggle="${e.id}" ${e.exclude ? "checked" : ""} /> 제외
                 </label>
-                <button class="btn-sm" data-del-exp="${e.id}">삭제</button>
+                <button class="btn-sm" data-delExp="${e.id}">삭제</button>
               </div>
             </div>
           `;
@@ -166,9 +166,9 @@ function render() {
         if (item) { item.exclude = cb.checked; saveState(); render(); }
       };
     });
-    view.querySelectorAll("[data-del-exp]").forEach(btn => {
+    view.querySelectorAll("[data-delExp]").forEach(btn => {
       btn.onclick = () => {
-        state.expenses = state.expenses.filter(x => x.id !== Number(btn.dataset.del-exp));
+        state.expenses = state.expenses.filter(x => x.id !== Number(btn.dataset.delExp));
         saveState(); render();
       };
     });
